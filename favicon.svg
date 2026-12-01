@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Parcela 1746/1">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#17253d"/>
+      <stop offset="1" stop-color="#0a1019"/>
+    </linearGradient>
+    <linearGradient id="pl" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4a8fe6"/>
+      <stop offset="1" stop-color="#1f5fbf"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="64" height="64" rx="15" fill="url(#bg)"/>
+  <path d="M11 36 16 15 34 21 47 28 43 51 24 47Z" fill="url(#pl)" fill-opacity="0.92"
+        stroke="#afd0ff" stroke-opacity="0.7" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M50 10 54.2 17.5 45.8 17.5Z" fill="#d42a20"/>
+</svg>

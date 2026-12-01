@@ -1,0 +1,13 @@
+{
+  "name": "Parcela 1746/1 – 3D prikaz",
+  "short_name": "Parcela 1746/1",
+  "description": "Interaktivni 3D prikaz katastarske parcele 1746/1, KO Lazarevac – granice, objekti i planirana ulica S18.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0f1520",
+  "theme_color": "#0f1520",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
