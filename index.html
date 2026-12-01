@@ -37,7 +37,7 @@
 <style>
 /* VOICE: miran, precizan, kao geodetski elaborat – činjenice sa izvorom i datumom
    IDEA: katastarski plan koji se podiže u prostor – list plana kao tlo, objekti kao modeli
-   PICTURE: interaktivni 3D model parcele 1746/1 sa susedima, planiranom ulicom i nalazima geodete
+   PICTURE: interaktivni 3D model parcele 1746/1 sa susedima, planiranom ulicom i nalazima geodeta 2010. godine
    COLOUR and TYPE: beli list, crno mastilo, katastarsko plava za našu parcelu, crvena za plansku regulaciju, narandžasta za sporne pojaseve; Archivo
    LAYOUT: naslov i nalaz, veliki model, slojevi uz model, ispod tabela suseda, napomene i izvori */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1520);--ink:light-dark(#16181c,#e8ebf0);--mut:light-dark(#5b616b,#9aa3b2);--line:light-dark(#dfe2e6,#283244);--own:#1f5fbf;--red:#d42a20;--org:#f0901e;--card:light-dark(#f4f6f8,#161e2c)}
@@ -117,7 +117,7 @@ td.n{text-align:right;white-space:nowrap}
 <body>
 <section class="band">
 <h1>Parcela 1746/1, KO Lazarevac – granice, objekti i planirana ulica</h1>
-<p class="lead">Granice parcela su preuzete iz digitalnog katastarskog plana RGZ-a i poklapaju se sa upisanim površinama. <b>Planirana ulica S18 zahvata oko 151 m² naše parcele</b>, a geodetski nalazi iz 2010. prikazani su šematski, do novog snimanja.</p>
+<p class="lead">Granice parcela su preuzete iz digitalnog katastarskog plana RGZ-a i poklapaju se sa upisanim površinama. <b>Planirana ulica S18 zahvata oko 151 m² naše parcele</b>, a nalaz geodeta 2010. godine prikazan je šematski, do novog snimanja.</p>
 <div class="stage">
  <div class="fig" id="fig"><div class="load" id="load">Učitavam 3D prikaz…</div><div class="compass" id="cmp" title="Sever"><div id="cmpR"><i></i><b>N</b></div></div>
   <div class="tools" role="group" aria-label="Alati prikaza"><button id="tReset" title="Resetuj pogled">Reset</button><button id="tNorth" aria-pressed="false" title="Zaključaj sever (bez rotacije)">Sever</button><button id="tMeas" aria-pressed="false" title="Merenje rastojanja i površine">Meri</button><button id="tTheme" title="Svetla / tamna tema">Tema</button></div>
@@ -130,7 +130,7 @@ td.n{text-align:right;white-space:nowrap}
    <label><input type="checkbox" data-l="bl" checked><span class="sw" style="background:#9aa1ab"></span>Zgrade</label>
    <label><input type="checkbox" data-l="fl" checked><span class="sw" style="background:#5b8fe0"></span>Stanovi (šematski)</label>
    <label><input type="checkbox" data-l="rd" checked><span class="sw" style="background:var(--red)"></span>Ulica S18 po planu</label>
-   <label><input type="checkbox" data-l="zz" checked><span class="sw" style="background:var(--org)"></span>Nalazi geodete 2010</label>
+   <label><input type="checkbox" data-l="zz" checked><span class="sw" style="background:var(--org)"></span>Nalazi geodeta 2010. godine</label>
    <label><input type="checkbox" data-l="fc" checked><span class="sw" style="background:#2b7a3d"></span>Ograda – predlog</label>
    <label><input type="checkbox" data-l="lb" checked><span class="sw" style="background:var(--line)"></span>Oznake</label>
   </div>
@@ -140,14 +140,14 @@ td.n{text-align:right;white-space:nowrap}
 
 <section class="band">
 <h2>Šta se graniči sa parcelom</h2>
-<div class="scroll"><table class="stack"><thead><tr><th>Parcela</th><th>Opis</th><th class="n">Površina</th><th>Nalaz geodete 2010 prema našoj parceli</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Parcela</th><th>Opis</th><th class="n">Površina</th><th>Nalaz geodeta 2010. godine prema našoj parceli</th></tr></thead><tbody id="tb"></tbody></table></div>
 </section>
 
 <section class="band">
 <h2>Napomene uz prikaz</h2>
 <div class="notes">
  <div class="note r"><b>Ulica S18 (nova N12).</b> Plan detaljne regulacije centra Lazarevca iz 2015. predviđa kolsko-pešačku ulicu širine 6 m. Ukupno zahvata oko 338 m², od toga oko 151 m² naše parcele. Ulica nikada nije izgrađena; nema akta o javnom interesu ni eksproprijacije. Obuhvat je rekonstruisan iz koordinata u informaciji o lokaciji iz 2019, pa je tačnost reda 1–2 m.</div>
- <div class="note o"><b>Nalazi geodete od 01.09.2010.</b> Zauzeće od oko 150 m² prema parceli 1725, pomerena međa za 1 m prema 1724 i za 0,5 m prema 1743. Pojasevi su ucrtani šematski, uz granicu (prema 1725 širine oko 3,8 m), samo da pokažu površine. Tačan obuhvat daje novo geodetsko snimanje.</div>
+ <div class="note o"><b>Nalazi geodeta 2010. godine (01.09.2010.)</b> Zauzeće od oko 150 m² prema parceli 1725, pomerena međa za 1 m prema 1724 i za 0,5 m prema 1743. Pojasevi su ucrtani šematski, uz granicu (prema 1725 širine oko 3,8 m), samo da pokažu površine. Tačan obuhvat daje novo geodetsko snimanje.</div>
  <div class="note b"><b>Ograda – predlog.</b> Ide 25 cm unutar katastarske granice, sa kapijom na severozapadnom uglu, prema postojećoj ulici. Deo prema parceli 1743 je označen isprekidano: tu se ograda ne postavlja dok se ne reši postupak upisa iz 2019.</div>
  <div class="note"><b>Zgrade i stanovi.</b> Obrisi zgrada su iz OpenStreetMap-a, usklađeni sa katastarskim planom; visine su procenjene iz broja etaža. Raspored stanova 2–4 je šematski, po upisanim površinama. Stan 1 (33 m²) je u suterenu.</div>
 </div>
@@ -197,7 +197,7 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(480,32,16),skyMat);S.add(sky);
 // parcels
 const labels=[];
 const lab=(t,x,y,z,cls,grp,pr=3)=>{const d=document.createElement('div');d.className='lbl '+(cls||'');d.textContent=t;fig.appendChild(d);labels.push({d,v:new THREE.Vector3(x,y,-z),g:grp,pr});};
-const pick=[];const NBF={'1743':'Geodeta 2010: međa odstupa 0,5 m na štetu parcele 1746/1','1725':'Geodeta 2010: zauzeće oko 150 m² parcele 1746/1','1724':'Geodeta 2010: međa pomerena 1 m','1744':'Geodeta 2010: prelomne tačke nisu pronađene','1746/2':'Granica potpornim betonskim zidom'};
+const pick=[];const NBF={'1743':'Nalaz geodeta 2010. godine: međa odstupa 0,5 m na štetu parcele 1746/1','1725':'Nalaz geodeta 2010. godine: zauzeće oko 150 m² parcele 1746/1','1724':'Nalaz geodeta 2010. godine: međa pomerena 1 m','1744':'Nalaz geodeta 2010. godine: prelomne tačke nisu pronađene','1746/2':'Granica potpornim betonskim zidom'};
 D.parcels.forEach(p=>{const own=p.id==='1746/1';const info={t:'Parcela '+p.id,l:[p.i||(p.a.toLocaleString('sr-RS')+' m²'),NBF[p.id]||''].filter(Boolean)};if(own){const m=flat(p.p,0x1f5fbf,0.02,0.22,L.own);m.userData=info;pick.push(m);outline(p.p,0x1f5fbf,0.06,L.own);lab('1746/1 · naša parcela',p.c[0]-4,1,p.c[1]-6,'own',null,10);}else{const m=flat(p.p,0xe3e6ea,0.01,1,L.nb);m.userData=info;pick.push(m);outline(p.p,0x6b717b,0.04,L.nb);lab(p.id,p.c[0],0.6,p.c[1],'sm','nb',2);}});
 // buildings
 D.blds.forEach(b=>{if(b.k==='own')return;const col=b.k==='shed'?0xb9a98f:0xb8bec7;const m=ext(b.p,b.h,col,L.bl,0,0.72);m.userData={t:b.n,l:['Visina procenjena: oko '+String(b.h).replace('.',',')+' m']};pick.push(m);});
@@ -211,7 +211,7 @@ D.road.forEach(p=>{const m=flat(p,0xd42a20,0.08,0.18,L.rd);m.userData={t:'Ulica 
 D.road_in.forEach(p=>flat(p,0xd42a20,0.1,0.35,L.rd));
 {const p=D.road[0];const cx=p.reduce((a,q)=>a+q[0],0)/p.length,cz=p.reduce((a,q)=>a+q[1],0)/p.length;lab('S18 po planu · ≈'+D.road_in_area+' m²',cx,2.5,cz,'red','rd',8);}
 // zones
-const zc=(arr,t,col)=>{arr.forEach(p=>{const m=flat(p,col,0.14,0.55,L.zz);m.userData={t:'Nalaz geodete od 01.09.2010',l:[t.replace('2010: ',''),'Šematski prikaz, tačan obuhvat daje novo snimanje']};pick.unshift(m);outline(p,col,0.16,L.zz);});if(arr[0]){const p=arr[0];const q=p[Math.floor(p.length*0.7)];lab(t,q[0],3.5,q[1],'org','zz',6);}};
+const zc=(arr,t,col)=>{arr.forEach(p=>{const m=flat(p,col,0.14,0.55,L.zz);m.userData={t:'Nalaz geodeta 2010. godine (01.09.2010.)',l:[t.replace('2010: ',''),'Šematski prikaz, tačan obuhvat daje novo snimanje']};pick.unshift(m);outline(p,col,0.16,L.zz);});if(arr[0]){const p=arr[0];const q=p[Math.floor(p.length*0.7)];lab(t,q[0],3.5,q[1],'org','zz',6);}};
 zc(D.z25,'2010: ≈150 m²',0xf0901e);zc(D.z24,'2010: 1 m',0xf0901e);zc(D.z43,'2010: 0,5 m',0xf0901e);
 // fence
 const gate=new THREE.Vector2(-11.88,26.91);
