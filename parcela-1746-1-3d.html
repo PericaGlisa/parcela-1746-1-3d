@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parcela 1746/1 – 3D prikaz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: miran, precizan, kao geodetski elaborat – činjenice sa izvorom i datumom
+   IDEA: katastarski plan koji se podiže u prostor – list plana kao tlo, objekti kao modeli
+   PICTURE: interaktivni 3D model parcele 1746/1 sa susedima, planiranom ulicom i nalazima geodete
+   COLOUR and TYPE: beli list, crno mastilo, katastarsko plava za našu parcelu, crvena za plansku regulaciju, narandžasta za sporne pojaseve; Archivo
+   LAYOUT: naslov i nalaz, veliki model, slojevi uz model, ispod tabela suseda, napomene i izvori */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1520);--ink:light-dark(#16181c,#e8ebf0);--mut:light-dark(#5b616b,#9aa3b2);--line:light-dark(#dfe2e6,#283244);--own:#1f5fbf;--red:#d42a20;--org:#f0901e;--card:light-dark(#f4f6f8,#161e2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px);max-width:1340px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;margin:0 0 10px;text-wrap:balance;font-weight:700}
+h2{font-size:24px;line-height:1.15;margin:0 0 14px}
+.lead{font-size:17px;max-width:70ch;color:var(--mut);margin:0}
+.lead b{color:var(--ink)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;margin-top:22px}
+.fig{position:relative;height:min(68vh,640px);min-height:380px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:light-dark(#fbfcfd,#0c121b)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lbl{position:absolute;transform:translate(-50%,-50%);font-size:12.5px;font-weight:500;padding:2px 7px;border-radius:5px;background:light-dark(rgba(255,255,255,.88),rgba(15,21,32,.85));border:1px solid var(--line);white-space:nowrap;pointer-events:none}
+.lbl.own{background:var(--own);color:#fff;border-color:var(--own);font-weight:700;font-size:13.5px}
+.lbl.red{color:var(--red);border-color:var(--red)}.lbl.org{color:#b4620a;border-color:var(--org)}
+.lbl.sm{font-size:11.5px;color:var(--mut)}
+.compass{position:absolute;right:14px;top:14px;width:46px;height:46px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.compass #cmpR{position:absolute;inset:0}
+.compass i{position:absolute;inset:13px;display:block}
+.compass i::before{content:"";position:absolute;left:50%;top:0;width:0;height:0;border:5px solid transparent;border-bottom:13px solid var(--red);transform:translateX(-50%)}
+.compass b{position:absolute;left:50%;top:3px;transform:translateX(-50%);font-size:9px;font-weight:700;line-height:1;color:var(--red)}
+.views{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible+span{outline:3px solid var(--own);outline-offset:2px}
+.side{display:flex;flex-direction:column;gap:14px}
+.box{background:var(--card);border-radius:10px;padding:14px 16px}
+.box h3{margin:0 0 8px;font-size:15px}
+.lay label{display:flex;align-items:center;gap:10px;min-height:38px;cursor:pointer;font-size:15px}
+.lay input{width:20px;height:20px;accent-color:var(--own)}
+.sw{width:18px;height:12px;border-radius:3px;flex:none}
+.num{font-size:34px;font-weight:700;line-height:1}
+.num small{font-size:15px;font-weight:500;color:var(--mut)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.kv span:nth-child(odd){color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:500}
+td.n{text-align:right;white-space:nowrap}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.note{border-left:4px solid var(--line);padding:2px 0 2px 14px}
+.note.r{border-color:var(--red)}.note.o{border-color:var(--org)}.note.b{border-color:var(--own)}
+.src{font-size:14px;color:var(--mut)}
+.src a{color:inherit}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:15px}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.side{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
+@media(max-width:600px){.fig{height:62vh}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+.hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-size:12.5px;color:var(--mut);background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:4px 12px;transition:opacity .4s;pointer-events:none;max-width:calc(100% - 90px);text-align:center}
+.info{position:absolute;left:12px;right:12px;bottom:62px;max-width:420px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 40px 10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.12);font-size:14.5px}
+.info p{margin:4px 0 0;color:var(--mut)}.info b{font-size:15.5px}
+.info button{position:absolute;right:4px;top:4px;min-height:36px;width:36px;padding:0;border:0;font-size:22px;background:none}
+.views button{min-height:40px;padding:0 12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.tools{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+.tools button{min-height:36px;padding:0 10px;font-size:13px;background:light-dark(rgba(255,255,255,.92),rgba(15,21,32,.9));box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.tools button[aria-pressed=true]{background:var(--own);color:#fff;border-color:var(--own)}
+.readout{position:absolute;right:12px;bottom:12px;font:12.5px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mut);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .2s}
+.readout.on{opacity:1}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media print{
+ :root{color-scheme:light}
+ body{background:#fff;color:#000}
+ .band{max-width:none;padding:0 0 12pt}
+ .fig,.views,.tools,.compass,.readout,.hint,.info,.lay{display:none!important}
+ .stage{display:block}
+ .stage::before{content:"3D interaktivni prikaz parcele 1746/1 (granice, objekti, ulica S18) dostupan je u elektronskoj verziji dokumenta.";display:block;border:1px solid #999;border-radius:6px;padding:10pt;margin:6pt 0 10pt;font-size:10pt}
+ h1{font-size:22pt}h2{font-size:14pt;page-break-after:avoid}
+ table{page-break-inside:avoid}.note{page-break-inside:avoid}
+ .scroll{overflow:visible}
+ .src a{color:inherit;text-decoration:none}
+}
+@media(max-width:600px){.band{padding:20px 14px}.fig{height:72svh;min-height:420px;border-radius:8px;margin-inline:-6px}.lbl{font-size:11px;padding:1px 6px}.lbl.own{font-size:12px}.views{left:8px;right:8px;bottom:8px;gap:6px}.views button{flex:1;min-height:40px;padding:0 6px;font-size:13px}.compass{width:40px;height:40px;right:8px;top:8px}.hint{top:8px;font-size:11.5px}.info{bottom:56px;left:8px;right:8px}.side{grid-template-columns:minmax(0,1fr)}.lay{order:-1}.lay h3{display:none}.lay{display:flex;flex-wrap:wrap;gap:6px;padding:10px}.lay label{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:18px;background:var(--bg);font-size:13.5px;gap:7px}.lay input{width:16px;height:16px}.tools{flex-direction:row;left:8px;top:48px}.tools button{min-height:34px;padding:0 8px;font-size:12.5px}.readout{right:8px;bottom:52px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band">
+<h1>Parcela 1746/1, KO Lazarevac – granice, objekti i planirana ulica</h1>
+<p class="lead">Granice parcela su preuzete iz digitalnog katastarskog plana RGZ-a i poklapaju se sa upisanim površinama. <b>Planirana ulica S18 zahvata oko 151 m² naše parcele</b>, a geodetski nalazi iz 2010. prikazani su šematski, do novog snimanja.</p>
+<div class="stage">
+ <div class="fig" id="fig"><div class="load" id="load">Učitavam 3D prikaz…</div><div class="compass" id="cmp" title="Sever"><div id="cmpR"><i></i><b>N</b></div></div>
+  <div class="tools" role="group" aria-label="Alati prikaza"><button id="tReset" title="Resetuj pogled">Reset</button><button id="tNorth" aria-pressed="false" title="Zaključaj sever (bez rotacije)">Sever</button><button id="tMeas" aria-pressed="false" title="Merenje rastojanja i površine">Meri</button><button id="tTheme" title="Svetla / tamna tema">Tema</button></div>
+  <div class="hint" id="hint">Prevuci za okretanje · zumiraj · dodirni za detalje</div><div class="info" id="info" hidden><button id="infoX" aria-label="Zatvori">×</button><b></b><div></div></div><div class="readout" id="readout" aria-hidden="true"></div><div class="views"><button id="v3">3D</button><button id="vt">Odozgo</button><button id="vo">Izbliza</button><button id="vs">Slika</button></div></div>
+ <div class="side">
+  <div class="box"><h3>Naša parcela</h3><div class="num">1.266 <small>m²</small></div>
+   <div class="kv" style="margin-top:10px"><span>Pod zgradom</span><span>203 m²</span><span>Dvorište</span><span>1.063 m²</span><span>Zgrada</span><span>Kralja Petra Prvog 1, dva ulaza</span><span>Stanovi</span><span>4 (33, 43, 47 i 37 m²)</span><span>Svojina</span><span>zajednička, vlasnici stanova</span></div></div>
+  <div class="box lay"><h3>Slojevi</h3>
+   <label><input type="checkbox" data-l="nb" checked><span class="sw" style="background:#c9ced6"></span>Susedne parcele</label>
+   <label><input type="checkbox" data-l="bl" checked><span class="sw" style="background:#9aa1ab"></span>Zgrade</label>
+   <label><input type="checkbox" data-l="fl" checked><span class="sw" style="background:#5b8fe0"></span>Stanovi (šematski)</label>
+   <label><input type="checkbox" data-l="rd" checked><span class="sw" style="background:var(--red)"></span>Ulica S18 po planu</label>
+   <label><input type="checkbox" data-l="zz" checked><span class="sw" style="background:var(--org)"></span>Nalazi geodete 2010</label>
+   <label><input type="checkbox" data-l="fc" checked><span class="sw" style="background:#2b7a3d"></span>Ograda – predlog</label>
+   <label><input type="checkbox" data-l="lb" checked><span class="sw" style="background:var(--line)"></span>Oznake</label>
+  </div>
+ </div>
+</div>
+</section>
+
+<section class="band">
+<h2>Šta se graniči sa parcelom</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Parcela</th><th>Opis</th><th class="n">Površina</th><th>Nalaz geodete 2010 prema našoj parceli</th></tr></thead><tbody id="tb"></tbody></table></div>
+</section>
+
+<section class="band">
+<h2>Napomene uz prikaz</h2>
+<div class="notes">
+ <div class="note r"><b>Ulica S18 (nova N12).</b> Plan detaljne regulacije centra Lazarevca iz 2015. predviđa kolsko-pešačku ulicu širine 6 m. Ukupno zahvata oko 338 m², od toga oko 151 m² naše parcele. Ulica nikada nije izgrađena; nema akta o javnom interesu ni eksproprijacije. Obuhvat je rekonstruisan iz koordinata u informaciji o lokaciji iz 2019, pa je tačnost reda 1–2 m.</div>
+ <div class="note o"><b>Nalazi geodete od 01.09.2010.</b> Zauzeće od oko 150 m² prema parceli 1725, pomerena međa za 1 m prema 1724 i za 0,5 m prema 1743. Pojasevi su ucrtani šematski, uz granicu (prema 1725 širine oko 3,8 m), samo da pokažu površine. Tačan obuhvat daje novo geodetsko snimanje.</div>
+ <div class="note b"><b>Ograda – predlog.</b> Ide 25 cm unutar katastarske granice, sa kapijom na severozapadnom uglu, prema postojećoj ulici. Deo prema parceli 1743 je označen isprekidano: tu se ograda ne postavlja dok se ne reši postupak upisa iz 2019.</div>
+ <div class="note"><b>Zgrade i stanovi.</b> Obrisi zgrada su iz OpenStreetMap-a, usklađeni sa katastarskim planom; visine su procenjene iz broja etaža. Raspored stanova 2–4 je šematski, po upisanim površinama. Stan 1 (33 m²) je u suterenu.</div>
+</div>
+<p class="src" style="margin-top:22px">Izvori: digitalni katastarski plan i eKatastar (RGZ, stanje 30.11.2026); <a href="https://sllistbeograd.rs/pdf/download/802/">PDR centra Lazarevca, Sl. list grada Beograda 21/2015</a>; informacija o lokaciji GO Lazarevac III-03 br. 350-19/2019; zapisnik geodetske radnje „Međa” od 01.09.2010; obrisi zgrada © saradnici OpenStreetMap-a. Prikaz je informativan i nije geodetski elaborat.</p>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="document.write('<script src=&quot;https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js&quot;><\/script>')"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" onerror="document.write('<script src=&quot;https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js&quot;><\/script>')"></script>
+<script>
+{
+const D={"parcels":[{"id":"1721","a":980,"i":"980 m²","p":[[51.85,6.17],[47.72,14.38],[37.64,32.12],[41.25,39.1],[46.38,43.36],[50.36,37.81],[57.46,27.5],[68.02,13.18],[73.23,2.76],[80.8,-11.58],[80.36,-11.78],[69.76,-17.39],[66.83,-18.94],[52.34,6.42]],"c":[59.87,9.8]},{"id":"1722","a":735,"i":"735 m²","p":[[48.48,-12.47],[42.38,-2.01],[34.4,11.42],[28.23,22.1],[32.29,27.18],[37.64,32.12],[47.72,14.38],[51.85,6.17],[52.34,6.42],[66.83,-18.94],[65.91,-19.46],[55.25,-25.35],[51.77,-18.51],[50.51,-16.18]],"c":[47.38,2.08]},{"id":"1723","a":582,"i":"582 m²","p":[[37.88,-22.59],[35.16,-12.66],[32.86,-4.24],[24.52,12.24],[22.65,15.5],[24.2,16.73],[23.87,18.27],[28.23,22.1],[34.4,11.42],[42.38,-2.01],[48.48,-12.47],[50.51,-16.18],[51.77,-18.51],[55.25,-25.35],[53.02,-26.64],[48.8,-28.97],[42.21,-32.43]],"c":[40.03,-8.35]},{"id":"1724","a":556,"i":"Kralja Petra Prvog 3 · 556 m²","p":[[22.65,15.5],[24.52,12.24],[32.86,-4.24],[35.16,-12.66],[37.88,-22.59],[42.21,-32.43],[31.7,-37.73],[27.59,-25.49],[27.38,-24.87],[26.36,-21.8],[24.83,-17.19],[23.79,-17.47],[23.14,-12.11],[22.45,-10.24],[20.2,-4.15],[17.03,4.84],[15.34,7.87]],"c":[28.78,-11.17]},{"id":"1725","a":915,"i":"Jove Grkinića 3 · 916 m² · stambena zgrada (≈60 stanova)","p":[[0.55,14.43],[-11.05,25.41],[0.78,36.18],[3.84,38.97],[6.25,40.49],[16.96,44.26],[32.29,27.18],[28.23,22.1],[23.87,18.27],[24.2,16.73],[22.65,15.5],[15.34,7.87],[11.92,5.7],[1.16,13.97]],"c":[10.13,23.76]},{"id":"1726","a":1565,"i":"1.565 m²","p":[[-11.75,47.33],[-6.07,45.79],[0.29,45.83],[10.44,47.75],[20.62,54.04],[24.18,56.36],[43.55,74.94],[47.55,70.53],[30.32,54.38],[16.96,44.26],[6.25,40.49],[3.84,38.97],[0.78,36.18],[-11.05,25.41],[-12.75,28.54],[-13.63,27.43],[-18.33,33.79],[-22.83,39.86],[-29.24,48.12],[-37.41,58.65],[-38.94,60.94],[-41.65,65.0],[-49.54,72.98],[-53.67,77.15],[-60.32,83.69],[-60.96,84.22],[-69.36,91.15],[-78.35,101.58],[-82.45,107.81],[-84.17,110.42],[-92.95,119.83],[-94.86,121.88],[-91.85,120.93],[-88.29,124.43],[-76.93,113.08],[-66.47,101.13],[-55.06,89.8],[-43.93,78.37],[-32.98,66.89],[-22.04,55.03]],"c":[-45.12,73.96]},{"id":"1742","a":76,"i":"76 m²","p":[[-45.52,-3.85],[-51.21,-10.54],[-57.99,-4.84],[-52.42,1.55],[-47.13,-2.58]],"c":[-51.75,-4.35]},{"id":"1743","a":1282,"i":"Karađorđeva 6 · 1.283 m²","p":[[-67.35,2.79],[-61.93,9.01],[-61.1,10.09],[-63.29,12.42],[-61.03,16.47],[-60.45,17.33],[-59.12,19.3],[-58.79,19.78],[-56.03,22.82],[-54.47,25.22],[-49.44,32.06],[-44.73,28.35],[-40.13,24.53],[-38.95,25.57],[-22.83,39.86],[-18.33,33.79],[-13.63,27.43],[-23.15,15.68],[-29.97,6.91],[-38.09,-3.55],[-38.83,-4.5],[-41.57,-8.05],[-46.9,-14.25],[-47.75,-13.45],[-51.21,-10.54],[-45.52,-3.85],[-47.13,-2.58],[-52.42,1.55],[-57.99,-4.84]],"c":[-43.4,14.05]},{"id":"1744","a":200,"i":"Karađorđeva · 200 m²","p":[[5.94,-18.05],[2.9,-17.64],[-9.16,-16.0],[-7.35,-10.71],[-13.61,-6.11],[-9.75,-0.78],[-4.01,-3.37],[-1.14,-4.12],[3.4,-4.98]],"c":[-3.21,-8.41]},{"id":"1747","a":523,"i":"523 m²","p":[[-81.94,-50.33],[-88.49,-48.93],[-78.87,-36.68],[-68.42,-24.76],[-52.14,-38.26],[-56.61,-43.46],[-59.54,-46.86],[-64.87,-53.92],[-72.24,-48.24],[-73.95,-49.74]],"c":[-68.27,-40.86]},{"id":"1746/1","a":1265,"i":"Naša parcela · 1.266 m² · zajednička svojina četiri vlasnika stanova","p":[[-1.14,-4.12],[-4.01,-3.37],[-9.75,-0.78],[-13.61,-6.11],[-29.97,6.91],[-23.15,15.68],[-13.63,27.43],[-12.75,28.54],[-11.05,25.41],[0.55,14.43],[1.16,13.97],[11.92,5.7],[15.34,7.87],[17.03,4.84],[20.2,-4.15],[22.45,-10.24],[23.14,-12.11],[23.79,-17.47],[24.83,-17.19],[26.36,-21.8],[19.03,-25.52],[13.51,-28.33],[10.75,-29.76],[6.35,-23.01],[2.9,-17.64],[5.94,-18.05],[3.4,-4.98]],"c":[-2.91,2.03]},{"id":"1746/2","a":1986,"i":"TC Milenijum · 1.987 m²","p":[[2.9,-17.64],[6.35,-23.01],[10.75,-29.76],[13.51,-28.33],[19.03,-25.52],[26.36,-21.8],[27.38,-24.87],[27.59,-25.49],[31.7,-37.73],[22.76,-42.21],[12.48,-47.36],[7.02,-50.03],[4.23,-51.02],[1.74,-51.39],[-0.75,-51.14],[-3.05,-50.41],[-5.27,-49.13],[-6.8,-47.95],[-16.88,-39.38],[-23.23,-33.98],[-37.12,-22.27],[-39.66,-20.25],[-40.28,-19.72],[-46.9,-14.25],[-41.57,-8.05],[-38.83,-4.5],[-38.09,-3.55],[-29.97,6.91],[-13.61,-6.11],[-7.35,-10.71],[-9.16,-16.0]],"c":[-15.85,-22.03]}],"blds":[{"n":"Kralja Petra Prvog 1 – naša zgrada","h":4.2,"k":"own","p":[[16.36,0.75],[7.02,-1.01],[10.96,-21.77],[20.3,-20.01]]},{"n":"Jove Grkinića 3 (k.p. 1725)","h":17,"k":"b","p":[[27.79,32.72],[7.94,13.43],[-6.27,27.96],[5.58,39.48],[8.22,36.77],[16.22,44.54]]},{"n":"TC Milenijum (k.p. 1746/2)","h":9,"k":"b","p":[[-32.7,-5.12],[-42.32,-16.53],[-13.04,-40.96],[-9.12,-44.1],[-4.98,-46.42],[-0.72,-47.9],[2.17,-48.34],[5.06,-48.16],[9.66,-47.34],[30.47,-37.63],[24.16,-25.44],[7.22,-33.8],[4.64,-34.96],[3.35,-35.21],[2.18,-35.25],[0.8,-34.6],[-0.58,-33.57]]},{"n":"Karađorđeva 6 (k.p. 1743)","h":6.5,"k":"b","p":[[-62.85,12.77],[-69.12,5.35],[-62.12,-0.52],[-55.12,-6.41],[-48.12,-12.28],[-40.68,-3.48],[-45.48,0.56],[-46.66,-0.84]]},{"n":"objekat na k.p. 1743","h":4,"k":"b","p":[[-67.31,17.84],[-57.65,9.88],[-52.14,16.53],[-61.8,24.48]]},{"n":"objekat na k.p. 1743","h":3,"k":"b","p":[[-51.85,36.53],[-48.59,34.15],[-54.25,26.49],[-57.5,28.89]]},{"n":"Kralja Petra Prvog 3 (k.p. 1724)","h":7.5,"k":"b","p":[[32.76,-4.58],[38.42,-19.28],[42.93,-30.98],[31.12,-35.5],[27.39,-25.79],[34.41,-23.11],[27.98,-6.42]]},{"n":"Kralja Petra Prvog 3a","h":6,"k":"b","p":[[25.59,2.84],[29.01,-11.38],[25.96,-12.1],[27.06,-16.64],[23.32,-17.54],[18.8,1.23]]},{"n":"objekat na k.p. 1744","h":4,"k":"b","p":[[0.28,-4.39],[-2.91,-15.0],[-7.87,-13.51],[-4.69,-2.9]]},{"n":"pomoćni objekat (šupa)","h":2.6,"k":"shed","p":[[-0.53,-3.44],[-4.76,-2.49],[-2.88,5.92],[1.37,4.97]]},{"n":"Kralja Petra Prvog 5","h":7,"k":"b","p":[[42.93,-30.98],[53.72,-25.58],[46.67,-12.53],[41.85,-14.51],[42.9,-17.28],[38.42,-19.28]]},{"n":"Kralja Petra Prvog 7","h":7,"k":"b","p":[[66.7,-19.63],[56.17,-24.68],[48.02,-7.79],[58.55,-2.74]]},{"n":"Jove Grkinića 1a","h":6,"k":"b","p":[[27.0,35.61],[31.1,30.5],[41.68,38.94],[37.57,44.05]]},{"n":"Jove Grkinića 1","h":6,"k":"b","p":[[37.14,45.42],[27.22,37.73],[21.3,45.33],[31.23,53.0]]},{"n":"Karađorđeva 8","h":6,"k":"b","p":[[-72.05,16.61],[-76.68,11.08],[-69.99,5.71],[-65.47,11.33]]},{"n":"Karađorđeva 10","h":6,"k":"b","p":[[-76.39,26.97],[-68.72,20.57],[-72.05,16.61],[-76.68,11.08],[-77.21,10.46],[-84.88,16.85]]},{"n":"Karađorđeva 10a","h":6,"k":"b","p":[[-67.36,23.12],[-59.58,32.75],[-67.05,38.74],[-74.83,29.11]]},{"n":"Jove Grkinića 2","h":5,"k":"b","p":[[-4.32,65.98],[5.36,65.69],[5.05,55.31],[-4.62,55.59]]},{"n":"Svetog Dimitrija 3","h":7,"k":"b","p":[[34.42,80.16],[39.91,74.42],[21.29,56.73],[15.8,62.47]]},{"n":"Jove Grkinića 13","h":5,"k":"b","p":[[-60.52,82.49],[-54.86,77.06],[-62.56,69.09],[-68.22,74.53]]},{"n":"Jove Grkinića 4","h":5,"k":"b","p":[[-18.63,81.15],[-11.91,74.32],[-23.28,63.2],[-30.0,70.02]]},{"n":"Jove Grkinića 6","h":5,"k":"b","p":[[-32.88,88.67],[-25.69,81.48],[-33.87,73.36],[-41.06,80.56]]},{"n":"Kralja Petra Prvog 9ž","h":7,"k":"b","p":[[68.08,5.81],[60.72,2.1],[58.17,7.11],[61.08,8.57],[58.99,12.68],[55.95,11.15],[56.67,9.75],[51.5,7.16],[46.6,16.82],[59.25,23.19]]},{"n":"Kralja Petra Prvog 9","h":5,"k":"b","p":[[66.22,4.61],[60.86,1.91],[63.92,-4.1],[69.27,-1.38]]},{"n":"Karađorđeva 5","h":7,"k":"b","p":[[-69.48,-22.63],[-51.22,-37.51],[-56.44,-43.63],[-59.17,-47.21],[-77.55,-32.45],[-74.85,-29.13]]},{"n":"Karađorđeva 3","h":6,"k":"b","p":[[-51.22,-37.51],[-44.41,-43.28],[-49.63,-49.4],[-56.44,-43.63]]},{"n":"objekat","h":5,"k":"b","p":[[-44.41,-43.28],[-39.44,-47.13],[-34.46,-50.96],[-29.48,-54.8],[-29.95,-58.94],[-38.29,-59.3],[-49.63,-49.4]]},{"n":"objekat","h":5,"k":"b","p":[[-29.95,-58.94],[-30.41,-63.18],[-30.88,-67.43],[-34.8,-70.05],[-38.73,-72.68],[-44.62,-64.1],[-41.13,-61.36],[-38.29,-59.3]]},{"n":"Kralja Petra Prvog 2","h":7,"k":"b","p":[[53.07,-50.5],[60.22,-46.45],[71.93,-66.99],[64.78,-71.03]]},{"n":"Autobuska stanica","h":6,"k":"b","p":[[19.15,-67.87],[25.92,-80.44],[31.06,-77.7],[30.59,-76.81],[43.78,-69.76],[37.48,-58.07]]}],"flats":[{"n":"Stan 2 – 43 m²","p":[[7.02,-1.01],[8.35,-8.04],[17.7,-6.28],[16.36,0.75]]},{"n":"Stan 3 – 47 m²","p":[[8.35,-8.04],[9.81,-15.72],[19.15,-13.96],[17.7,-6.28]]},{"n":"Stan 4 – 37 m² (drugi ulaz)","p":[[9.81,-15.72],[10.96,-21.77],[20.3,-20.01],[19.15,-13.96]]}],"road":[[[-3.88,21.97],[8.92,11.06],[14.34,11.28],[16.57,9.27],[27.1,20.28],[31.44,16.14],[20.9,5.12],[23.07,3.04],[3.08,4.21],[-9.71,15.12]]],"road_in":[[[3.08,4.21],[-9.71,15.12],[-5.46,20.11],[0.55,14.43],[1.16,13.97],[11.92,5.7],[15.34,7.87],[17.03,4.84],[17.54,3.37]]],"road_area":338,"road_in_area":151,"z25":[[[17.04,4.81],[17.13,4.56],[13.93,2.53],[13.6,2.34],[13.25,2.19],[12.88,2.07],[12.51,1.99],[12.13,1.95],[11.75,1.95],[11.37,1.98],[10.99,2.06],[10.63,2.17],[10.28,2.32],[9.94,2.51],[9.63,2.72],[-1.11,10.99],[-1.71,11.44],[-2.03,11.71],[-13.63,22.68],[-13.9,22.97],[-14.14,23.28],[-14.35,23.62],[-14.38,23.66],[-11.08,25.45],[-11.05,25.41],[0.55,14.43],[1.16,13.97],[11.92,5.7],[12.38,5.99]]],"z24":[[[25.89,-20.98],[25.43,-22.11],[25.41,-22.11],[24.18,-18.4],[24.05,-18.43],[23.96,-18.45],[23.86,-18.47],[23.75,-18.47],[23.65,-18.46],[23.56,-18.44],[23.46,-18.41],[23.37,-18.37],[23.28,-18.32],[23.19,-18.27],[23.12,-18.2],[23.05,-18.13],[22.98,-18.05],[22.93,-17.97],[22.88,-17.88],[22.85,-17.78],[22.82,-17.69],[22.8,-17.59],[22.17,-12.35],[21.52,-10.59],[19.26,-4.5],[19.25,-4.48],[16.11,4.42],[14.49,7.33],[14.55,7.37],[15.79,7.05],[17.03,4.84],[20.2,-4.15],[22.45,-10.24],[23.14,-12.11],[23.79,-17.47],[24.83,-17.19],[26.36,-21.8],[26.32,-21.82]]],"z43":[[[-13.21,27.16],[-13.24,27.12],[-13.24,27.11],[-22.76,15.37],[-29.57,6.61],[-29.58,6.61],[-29.65,7.23],[-29.93,6.88],[-29.97,6.91],[-23.15,15.68],[-13.63,27.43],[-13.6,27.47]]],"fence":[[-1.08,-3.88],[-3.92,-3.14],[-9.64,-0.56],[-9.66,-0.55],[-9.69,-0.54],[-9.71,-0.54],[-9.74,-0.53],[-9.76,-0.53],[-9.79,-0.54],[-9.81,-0.54],[-9.83,-0.55],[-9.85,-0.56],[-9.88,-0.57],[-9.9,-0.58],[-9.92,-0.6],[-9.93,-0.62],[-9.95,-0.64],[-13.66,-5.75],[-29.62,6.96],[-22.95,15.53],[-13.44,27.27],[-13.44,27.27],[-12.79,28.09],[-11.27,25.29],[-11.26,25.27],[-11.24,25.25],[-11.23,25.23],[0.38,14.25],[0.4,14.23],[1.01,13.77],[11.77,5.5],[11.79,5.48],[11.81,5.47],[11.83,5.46],[11.86,5.45],[11.88,5.45],[11.91,5.45],[11.93,5.45],[11.96,5.45],[11.98,5.45],[12.01,5.46],[12.03,5.47],[12.05,5.48],[15.25,7.51],[16.8,4.73],[19.96,-4.23],[19.96,-4.24],[22.22,-10.33],[22.9,-12.17],[23.55,-17.5],[23.55,-17.52],[23.56,-17.55],[23.57,-17.57],[23.58,-17.59],[23.59,-17.61],[23.61,-17.63],[23.62,-17.65],[23.64,-17.67],[23.66,-17.68],[23.69,-17.69],[23.71,-17.7],[23.73,-17.71],[23.76,-17.71],[23.78,-17.72],[23.81,-17.72],[23.83,-17.71],[23.86,-17.71],[24.67,-17.49],[26.06,-21.67],[18.91,-25.3],[13.39,-28.11],[13.39,-28.11],[10.83,-29.44],[6.56,-22.87],[3.4,-17.96],[5.91,-18.3],[5.93,-18.3],[5.96,-18.3],[5.98,-18.29],[6.0,-18.29],[6.03,-18.28],[6.05,-18.27],[6.07,-18.26],[6.09,-18.24],[6.11,-18.23],[6.13,-18.21],[6.14,-18.19],[6.16,-18.17],[6.17,-18.15],[6.18,-18.12],[6.18,-18.1],[6.19,-18.07],[6.19,-18.05],[6.19,-18.02],[6.18,-18.0],[3.65,-4.93],[3.64,-4.91],[3.63,-4.89],[3.62,-4.86],[3.61,-4.84],[3.59,-4.82],[3.58,-4.8],[3.56,-4.79],[3.54,-4.77],[3.52,-4.76],[3.49,-4.75],[3.47,-4.74],[3.45,-4.74],[-1.08,-3.88]],"seg43":[[[-29.89,6.85],[-29.97,6.91],[-23.15,15.68],[-13.63,27.43],[-13.57,27.51]]]};
+const NB={'1743':'Međa odstupa 0,5 m na štetu naše parcele','1725':'Zauzeće oko 150 m²','1724':'Međa pomerena 1 m','1744':'Prelomne tačke nisu pronađene','1746/2':'Granica potpornim betonskim zidom'};
+const order=['1743','1725','1724','1744','1746/2'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('tb').innerHTML=order.map(id=>{const p=D.parcels.find(x=>x.id===id);return `<tr><td><b>${esc(id)}</b></td><td>${esc(p.i)}</td><td class="n">${p.a.toLocaleString('sr-RS')} m²</td><td>${esc(NB[id]||'')}</td></tr>`}).join('');
+const fig=document.getElementById('fig');
+if(!window.THREE){document.getElementById('load').textContent='3D biblioteka nije učitana. Proverite internet vezu.';}
+else{
+document.getElementById('load').remove();
+const css=getComputedStyle(document.documentElement);
+const dark=()=>matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+if('outputEncoding' in R)R.outputEncoding=THREE.sRGBEncoding;
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+fig.prepend(R.domElement);
+let needsRender=true;
+const S=new THREE.Scene();
+const C=new THREE.PerspectiveCamera(40,1,0.5,2000);
+const O=new THREE.OrbitControls(C,R.domElement);O.enableDamping=true;O.maxPolarAngle=Math.PI*0.49;O.minDistance=15;O.maxDistance=400;
+O.addEventListener('change',()=>needsRender=true);
+S.add(new THREE.HemisphereLight(0xffffff,0x9aa6b8,0.95));
+const sun=new THREE.DirectionalLight(0xffffff,1.25);sun.position.set(-60,120,40);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+{const sc=sun.shadow.camera;sc.left=-110;sc.right=110;sc.top=110;sc.bottom=-110;sc.near=1;sc.far=420;sc.updateProjectionMatrix();}
+sun.shadow.bias=-0.0006;sun.shadow.radius=2;S.add(sun);
+const L={nb:new THREE.Group(),bl:new THREE.Group(),fl:new THREE.Group(),rd:new THREE.Group(),zz:new THREE.Group(),fc:new THREE.Group(),own:new THREE.Group()};
+Object.values(L).forEach(g=>S.add(g));
+const shp=p=>{const s=new THREE.Shape();p.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));return s};
+const flat=(p,col,y,op,g)=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(shp(p)),new THREE.MeshBasicMaterial({color:col,transparent:op<1,opacity:op,side:THREE.DoubleSide,depthWrite:op>=1}));m.rotation.x=-Math.PI/2;m.position.y=y;g.add(m);return m};
+const outline=(p,col,y,g,dash)=>{const pts=p.concat([p[0]]).map(([x,z])=>new THREE.Vector3(x,y,-z));const geo=new THREE.BufferGeometry().setFromPoints(pts);const mat=dash?new THREE.LineDashedMaterial({color:col,dashSize:1,gapSize:0.6}):new THREE.LineBasicMaterial({color:col});const l=new THREE.Line(geo,mat);if(dash)l.computeLineDistances();g.add(l);return l};
+const ext=(p,h,col,g,y0=0,op=1)=>{const m=new THREE.Mesh(new THREE.ExtrudeGeometry(shp(p),{depth:h,bevelEnabled:false}),new THREE.MeshLambertMaterial({color:col,transparent:op<1,opacity:op}));m.rotation.x=-Math.PI/2;m.position.y=y0;m.castShadow=true;m.receiveShadow=true;g.add(m);const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0x3a3f47,transparent:true,opacity:.35}));e.rotation.x=-Math.PI/2;e.position.y=y0;g.add(e);return m};
+// ground + nebo
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshLambertMaterial({color:0xffffff}));gr.rotation.x=-Math.PI/2;gr.position.y=-0.02;gr.receiveShadow=true;S.add(gr);
+const grid=new THREE.GridHelper(300,30,0xd5d9df,0xe8ebee);grid.material.transparent=true;grid.position.y=-0.01;S.add(grid);
+const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{top:{value:new THREE.Color(0xcfe0f5)},bot:{value:new THREE.Color(0xffffff)}},vertexShader:'varying vec3 vp;void main(){vp=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'varying vec3 vp;uniform vec3 top;uniform vec3 bot;void main(){float h=clamp(vp.y/480.0*0.5+0.5,0.0,1.0);gl_FragColor=vec4(mix(bot,top,pow(h,0.9)),1.0);}'});
+const sky=new THREE.Mesh(new THREE.SphereGeometry(480,32,16),skyMat);S.add(sky);
+// parcels
+const labels=[];
+const lab=(t,x,y,z,cls,grp,pr=3)=>{const d=document.createElement('div');d.className='lbl '+(cls||'');d.textContent=t;fig.appendChild(d);labels.push({d,v:new THREE.Vector3(x,y,-z),g:grp,pr});};
+const pick=[];const NBF={'1743':'Geodeta 2010: međa odstupa 0,5 m na štetu parcele 1746/1','1725':'Geodeta 2010: zauzeće oko 150 m² parcele 1746/1','1724':'Geodeta 2010: međa pomerena 1 m','1744':'Geodeta 2010: prelomne tačke nisu pronađene','1746/2':'Granica potpornim betonskim zidom'};
+D.parcels.forEach(p=>{const own=p.id==='1746/1';const info={t:'Parcela '+p.id,l:[p.i||(p.a.toLocaleString('sr-RS')+' m²'),NBF[p.id]||''].filter(Boolean)};if(own){const m=flat(p.p,0x1f5fbf,0.02,0.22,L.own);m.userData=info;pick.push(m);outline(p.p,0x1f5fbf,0.06,L.own);lab('1746/1 · naša parcela',p.c[0]-4,1,p.c[1]-6,'own',null,10);}else{const m=flat(p.p,0xe3e6ea,0.01,1,L.nb);m.userData=info;pick.push(m);outline(p.p,0x6b717b,0.04,L.nb);lab(p.id,p.c[0],0.6,p.c[1],'sm','nb',2);}});
+// buildings
+D.blds.forEach(b=>{if(b.k==='own')return;const col=b.k==='shed'?0xb9a98f:0xb8bec7;const m=ext(b.p,b.h,col,L.bl,0,0.72);m.userData={t:b.n,l:['Visina procenjena: oko '+String(b.h).replace('.',',')+' m']};pick.push(m);});
+const own=D.blds.find(b=>b.k==='own');
+ext(own.p,4.2,0xdfe7f5,L.bl,0,0.35);
+const fc=[0x5b8fe0,0x3a6fc9,0x8bb0ea];
+D.flats.forEach((f,i)=>{const m=ext(f.p,4.0,fc[i],L.fl,0.1,0.95);m.userData={t:f.n,l:['Kralja Petra Prvog 1','Raspored je šematski; površina iz katastra']};pick.push(m);const cx=f.p.reduce((a,q)=>a+q[0],0)/4,cz=f.p.reduce((a,q)=>a+q[1],0)/4;lab(f.n,cx,5.4+i*1.6,cz,'fl','fl',4);labels[labels.length-1].nar='wide';});
+{const cx=own.p.reduce((a,q)=>a+q[0],0)/own.p.length,cz=own.p.reduce((a,q)=>a+q[1],0)/own.p.length;ext(own.p,2.6,0x2f4f86,L.fl,-2.6,0.85);lab('Zgrada · 4 stana',cx,5.6,cz,'fl','fl',7);labels[labels.length-1].nar='only';lab('Stan 1 – 33 m² (suteren)',cx,-1.2,cz-6,'fl','fl',4);labels[labels.length-1].nar='wide';}
+// road
+D.road.forEach(p=>{const m=flat(p,0xd42a20,0.08,0.18,L.rd);m.userData={t:'Ulica S18 (nova N12) po PDR-u 2015',l:['Ukupno oko '+D.road_area+' m², od toga oko '+D.road_in_area+' m² parcele 1746/1','Nije izgrađena; nema akta o javnom interesu ni eksproprijacije']};pick.unshift(m);outline(p,0xd42a20,0.12,L.rd,true);});
+D.road_in.forEach(p=>flat(p,0xd42a20,0.1,0.35,L.rd));
+{const p=D.road[0];const cx=p.reduce((a,q)=>a+q[0],0)/p.length,cz=p.reduce((a,q)=>a+q[1],0)/p.length;lab('S18 po planu · ≈'+D.road_in_area+' m²',cx,2.5,cz,'red','rd',8);}
+// zones
+const zc=(arr,t,col)=>{arr.forEach(p=>{const m=flat(p,col,0.14,0.55,L.zz);m.userData={t:'Nalaz geodete od 01.09.2010',l:[t.replace('2010: ',''),'Šematski prikaz, tačan obuhvat daje novo snimanje']};pick.unshift(m);outline(p,col,0.16,L.zz);});if(arr[0]){const p=arr[0];const q=p[Math.floor(p.length*0.7)];lab(t,q[0],3.5,q[1],'org','zz',6);}};
+zc(D.z25,'2010: ≈150 m²',0xf0901e);zc(D.z24,'2010: 1 m',0xf0901e);zc(D.z43,'2010: 0,5 m',0xf0901e);
+// fence
+const gate=new THREE.Vector2(-11.88,26.91);
+const near43=(x,y)=>D.seg43.some(l=>l.some((q,i)=>i&&segD(x,y,l[i-1],q)<1.2));
+function segD(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)}
+const fmOk=new THREE.MeshLambertMaterial({color:0x2b7a3d,transparent:true,opacity:.55}),fmNo=new THREE.MeshLambertMaterial({color:0xd42a20,transparent:true,opacity:.28});
+for(let i=1;i<D.fence.length;i++){const [x1,y1]=D.fence[i-1],[x2,y2]=D.fence[i];const len=Math.hypot(x2-x1,y2-y1);if(len<0.05)continue;const n=Math.max(1,Math.round(len/2));for(let k=0;k<n;k++){const a=k/n,b=(k+1)/n;const xa=x1+(x2-x1)*a,ya=y1+(y2-y1)*a,xb=x1+(x2-x1)*b,yb=y1+(y2-y1)*b;const mx=(xa+xb)/2,my=(ya+yb)/2;if(Math.hypot(mx-gate.x,my-gate.y)<2.2)continue;const pend=near43(mx,my);const l=Math.hypot(xb-xa,yb-ya);const m=new THREE.Mesh(new THREE.BoxGeometry(l,1.6,0.08),pend?fmNo:fmOk);m.position.set(mx,0.8,-my);m.rotation.y=Math.atan2(yb-ya,xb-xa);L.fc.add(m);}}
+lab('Kapija (predlog)',gate.x-4,2.6,gate.y+3,'','fc',5);
+{const l=D.seg43[0];if(l){const q=l[Math.floor(l.length*0.25)];lab('Ograda prema 1743: čeka',q[0],3.2,q[1],'red','fc',5);}}
+// views
+const tgt=new THREE.Vector3(0,0,0);
+const go=(px,py,pz)=>{C.position.set(px,py,pz);O.target.copy(tgt);O.update();};
+const k=()=>Math.max(1,1.25/C.aspect);const v3=()=>go(-30*k(),82*k(),52*k()),vt=()=>go(0,105*k(),0.1),vo=()=>go(30*k(),26*k(),38*k());
+document.getElementById('vs').onclick=()=>{try{const a=document.createElement('a');a.href=R.domElement.toDataURL('image/png');a.download='parcela-1746-1.png';document.body.appendChild(a);a.click();a.remove();}catch(e){}};document.getElementById('v3').onclick=v3;document.getElementById('vt').onclick=vt;document.getElementById('vo').onclick=vo;v3();
+document.querySelectorAll('.lay input').forEach(inp=>inp.addEventListener('change',()=>{const k=inp.dataset.l;if(k==='lb'){labels.forEach(o=>o.d.style.visibility=inp.checked?'':'hidden');}else{L[k].visible=inp.checked;}needsRender=true;}));
+const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null;const info=document.getElementById('info');
+const rd=document.getElementById('readout');
+const fmt=n=>n.toFixed(2).replace('.',',');
+const toWorld=e=>{const b=R.domElement.getBoundingClientRect();mp.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mp,C);const pl=new THREE.Plane(new THREE.Vector3(0,1,0),-0.03),pt=new THREE.Vector3();return ray.ray.intersectPlane(pl,pt)?{x:pt.x,y:-pt.z}:null;};
+let measure=false,mpts=[];
+const mGroup=new THREE.Group();S.add(mGroup);
+const mDot=new THREE.SphereGeometry(0.55,12,8),mDotMat=new THREE.MeshBasicMaterial({color:0x1f5fbf}),mLineMat=new THREE.LineBasicMaterial({color:0x1f5fbf});
+const mRender=()=>{while(mGroup.children.length)mGroup.remove(mGroup.children[0]);if(!mpts.length)return;mpts.forEach(p=>{const s=new THREE.Mesh(mDot,mDotMat);s.position.set(p.x,0.12,-p.y);mGroup.add(s);});if(mpts.length>1)mGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(mpts.map(p=>new THREE.Vector3(p.x,0.12,-p.y))),mLineMat));};
+const mText=()=>{if(!mpts.length)return 'Merenje: klikni prvu tačku';let len=0;for(let i=1;i<mpts.length;i++)len+=Math.hypot(mpts[i].x-mpts[i-1].x,mpts[i].y-mpts[i-1].y);let s='Dužina '+fmt(len)+' m';if(mpts.length>=3){let a=0;for(let i=0,j=mpts.length-1;i<mpts.length;j=i++)a+=(mpts[j].x+mpts[i].x)*(mpts[j].y-mpts[i].y);s+=' · Površina '+fmt(Math.abs(a/2))+' m²';}return s+' · '+mpts.length+' tač.';};
+R.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];document.getElementById('hint').style.opacity=0;});
+R.domElement.addEventListener('pointermove',e=>{if(measure)return;const p=toWorld(e);if(p){rd.textContent='E '+fmt(p.x)+' · N '+fmt(p.y)+' m';rd.classList.add('on');}});
+R.domElement.addEventListener('pointerleave',()=>{if(!measure)rd.classList.remove('on');});
+R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;if(measure){const p=toWorld(e);if(p){mpts.push(p);mRender();rd.textContent=mText();rd.classList.add('on');needsRender=true;}return;}const b=R.domElement.getBoundingClientRect();mp.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mp,C);const hits=ray.intersectObjects(pick.filter(m=>{let o=m;while(o){if(o.visible===false)return false;o=o.parent;}return true;}),false);if(!hits.length){info.hidden=true;return;}const u=hits[0].object.userData;info.querySelector('b').textContent=u.t;info.querySelector('div').innerHTML=u.l.map(s=>'<p>'+esc(s)+'</p>').join('');info.hidden=false;});
+document.getElementById('infoX').onclick=()=>info.hidden=true;
+document.getElementById('tReset').onclick=()=>{O.target.copy(tgt);v3();};
+let northLock=false;const nBtn=document.getElementById('tNorth');
+nBtn.onclick=()=>{northLock=!northLock;nBtn.setAttribute('aria-pressed',northLock);O.enableRotate=!northLock;if(northLock){const az=O.getAzimuthalAngle();C.position.sub(tgt).applyAxisAngle(new THREE.Vector3(0,1,0),-az).add(tgt);O.update();}};
+const mBtn=document.getElementById('tMeas');
+mBtn.onclick=()=>{measure=!measure;mBtn.setAttribute('aria-pressed',measure);if(measure){mpts=[];mRender();rd.textContent=mText();rd.classList.add('on');}else{rd.classList.remove('on');}};
+document.getElementById('tTheme').onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=cur==='dark'?'light':'dark';};
+addEventListener('keydown',e=>{if(e.key==='Escape'){mpts=[];mRender();if(measure)rd.textContent=mText();needsRender=true;}});
+const lbOn=()=>document.querySelector('[data-l=lb]').checked;
+const cmpR=document.getElementById('cmpR');
+const size=()=>{const w=fig.clientWidth,h=fig.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();needsRender=true;};
+const ro=new ResizeObserver(size);ro.observe(fig);size();
+const v=new THREE.Vector3();const order2=labels.slice().sort((a,b)=>b.pr-a.pr);addEventListener('resize',()=>{labels.forEach(o=>o.w=0);needsRender=true;});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{labels.forEach(o=>o.w=0);needsRender=true;});
+const theme=()=>{const d=dark();gr.material.color.set(d?0x111a29:0xffffff);skyMat.uniforms.top.value.set(d?0x0a1526:0xcfe0f5);skyMat.uniforms.bot.value.set(d?0x16223c:0xffffff);grid.material.color.set(d?0x33445f:0xd5d9df);grid.material.opacity=d?0.5:1;needsRender=true;};
+const mo=new MutationObserver(theme);mo.observe(document.documentElement,{attributes:true});theme();
+let hidden=false;document.addEventListener('visibilitychange',()=>{hidden=document.hidden;if(!hidden)needsRender=true;});
+const renderFrame=()=>{const w=fig.clientWidth,h=fig.clientHeight;
+ const placed=[];for(const o of order2){const narrow=w<600;const vis=lbOn()&&(!o.g||L[o.g].visible)&&!(o.nar==='only'&&!narrow)&&!(o.nar==='wide'&&narrow)&&!(narrow&&o.pr<=2&&o.g==='nb'&&!NBF[o.d.textContent]);if(!vis){o.d.style.visibility='hidden';continue;}v.copy(o.v).project(C);if(v.z>1){o.d.style.visibility='hidden';continue;}const x=(v.x+1)/2*w,y=(1-v.y)/2*h;if(!o.w){o.w=o.d.offsetWidth;o.h=o.d.offsetHeight;}const r={l:x-o.w/2-3,r:x+o.w/2+3,t:y-o.h/2-2,b:y+o.h/2+2};if(r.l<0||r.r>w||r.t<0||r.b>(info.hidden?h-56:h-info.offsetHeight-70)||placed.some(p=>!(r.r<p.l||r.l>p.r||r.b<p.t||r.t>p.b))){o.d.style.visibility='hidden';continue;}placed.push(r);o.d.style.visibility='';o.d.style.left=x+'px';o.d.style.top=y+'px';}
+ cmpR.style.transform='rotate('+(O.getAzimuthalAngle()*180/Math.PI)+'deg)';R.render(S,C);};
+(function loop(){requestAnimationFrame(loop);if(hidden)return;O.update();if(needsRender){renderFrame();needsRender=false;}})();
+}
+}
+</script>
+</body>
+</html>
